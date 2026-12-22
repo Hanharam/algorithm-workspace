@@ -1,3 +1,5 @@
+import java.util.*;
+
 class Solution {
     public int[] solution(int[] answers) {
         
@@ -13,24 +15,15 @@ class Solution {
             if(answers[i] == p3[i % p3.length]) score[2]++;
         }
         
-        int max = 0;
-        int maxNum = 0;
-        for(int i = 0; i < 3; i++) {            
-            if(max < score[i]) {
-                maxNum = 1;
-                max = score[i];
-            }
-            else if(max == score[i]) maxNum++;
-        }
+        int max = Math.max(score[0], Math.max(score[1], score[2]));
         
-        int[] answer = new int[maxNum];
+        ArrayList<Integer> answer = new ArrayList<>();
         
-        int cnt = 0;
         for(int i = 0; i < 3; i++) {
             if(max == score[i]) {
-                answer[cnt++] = i + 1;
+                answer.add(i + 1);
             }
         }
-        return answer;
+        return answer.stream().mapToInt(Integer::intValue).toArray();
     }
 }
