@@ -1,40 +1,34 @@
 import java.util.*;
 
 class Solution {
-    public int solution(int bridge_length, int weight, int[] truck_weights) {
-        int answer = 0;
+    
+    class Truck {
+        int weight, endTime;
         
-        Deque<Integer> q = new ArrayDeque<>();
-        Deque<Integer> leave = new ArrayDeque<>();
-        Deque<Integer> qWeight = new ArrayDeque<>();
-
-        
-        for(int cur : truck_weights) {
-            q.offerLast(cur);
+        public Truck(int weight, int endTime) {
+            this.weight = weight;
+            this.endTime = endTime;
         }
+    }
+    
+    public int solution(int bridge_length, int weight, int[] truck_weights) {
+        Deque<Truck> bridge = new ArrayDeque<>();
         
+        int idx = 0;
         int sumWeight = 0;
         int time = 0;
-        while(!q.isEmpty() || !leave.isEmpty()) {
+        while(idx < truck_weights.length || !bridge.isEmpty()) {
             
-            // 태우기
-            while(!q.isEmpty() && sumWeight + q.peekFirst() <= weight) {
-                int cur = q.pollFirst();
-                leave.offerLast(time + bridge_length);
-                sumWeight+= cur;
-                qWeight.offerLast(cur);
+            while(idx < truck_weights.length && sumWeight + truck_weights[idx] <= weight) {
+                bridge.offerLast(new Truck(truck_weights[idx], time + bridge_length));
+                sumWeight += truck_weights[idx];
                 time++;
+                idx++;
             }
-                        
-            // 내리기
-            while(!leave.isEmpty()) {
-                if(leave.peekFirst() <= time) {
-                    leave.pollFirst();
-                    sumWeight -= qWeight.pollFirst();
-                    break;
-                }
-                time++;
-            }
+            
+            Truck out = bridge.pollFirst();
+            time = Math.max(time, out.endTime);
+            sumWeight -= out.weight;
         }
         
         return time + 1;
